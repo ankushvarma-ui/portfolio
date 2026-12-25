@@ -98,11 +98,12 @@ section:not(.hub, .hero)::before { content: ''; position: absolute; left: 0; rig
 /* The hub: words behind, photo in front, both hung on one vertical axis */
 .hub { --gap: clamp(40px, 5.4vw, 72px); padding-block: clamp(26px, 4vh, 48px) 44px; overflow: hidden; }
 .hub .wrap { display: grid; grid-template-columns: 1fr clamp(240px, 25vw, 310px) 1fr; column-gap: var(--gap); grid-template-rows: auto 1fr; align-items: start; }
-/* Changing side: App.jsx parts the old page like a curtain, and the photo glides above it */
-::view-transition { background: var(--pink); }
-::view-transition-old(root), ::view-transition-new(root), ::view-transition-new(photo) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(photo) { display: none; }
-::view-transition-group(photo) { animation-duration: 1s; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+/* Changing side: two slanted panels that meet on the photo's axis (--x). App.jsx slides them. */
+.curtain { position: fixed; inset: 0; z-index: 6; overflow: hidden; visibility: hidden; }
+.curtain.on { visibility: visible; }
+.curtain i { position: absolute; inset-block: 0; width: 130vw; background: var(--ground); will-change: transform; }
+.curtain i:first-child { right: calc(100% - var(--x) - 1px); border-right: 14px solid var(--pink); }
+.curtain i:last-child { left: calc(var(--x) - 1px); border-left: 14px solid var(--pink); }
 .words-behind { display: contents; font: italic 900 clamp(3rem, 8.4vw, 7.6rem)/1 var(--think); letter-spacing: -.03em; white-space: nowrap; }
 .words-behind span { position: relative; z-index: 0; grid-row: 1; padding-top: .5em; text-shadow: 1px 1px 0 var(--ex), 2px 2px 0 var(--ex), 3px 3px 0 var(--ex), 4px 4px 0 var(--ex), 5px 5px 0 var(--plum), 6px 6px 0 var(--plum), 7px 7px 0 var(--plum); }
 .hub.a { --ex: var(--pink); }

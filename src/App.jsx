@@ -15,6 +15,7 @@ import { calm } from './hooks.js';
 import { me } from './data/site.js';
 
 const HOME_OF = { engine: 'a', about: 'a', stack: 'a', projects: 'b', coding: 'b', contact: 'b' };
+const GROUND = { a: '#5b2eff', b: '#ff7b3a' };
 const other = (s) => (s === 'a' ? 'b' : 'a');
 const firstSide = () => HOME_OF[window.location.hash.slice(1)] || 'a';
 
@@ -26,7 +27,7 @@ export default function App() {
   const [side, setSide] = useState(firstSide);
   const [turns, setTurns] = useState(side === 'b' ? 1 : 0);
   const busy = useRef(false);
-  const page = useRef(null);
+  const curtain = useRef(null);
 
   // The words slide out from behind the photo.
   const reveal = useCallback(() => {
@@ -45,51 +46,45 @@ export default function App() {
   };
 
   // from: the photo or menu link that was pressed. id: the section to land on, or nothing for a photo.
-  const flip = useCallback((from, id) => {
+  const flip = useCallback(async (from, id) => {
     if (busy.current) return;
     busy.current = true;
     const next = other(side);
-    const done = () => { busy.current = false; };
     const swapSides = () => {
-      flushSync(() => { setSide(next); setTurns((t) => t + 1); });
+      flushSync(() => setSide(next));
       if (id || from.closest('.end')) jump(id);
       reveal();
     };
-
-    if (calm || !document.startViewTransition) {
-      gsap.timeline({ onComplete: done })
-        .to(page.current, { opacity: 0, duration: calm ? 0 : 0.2 })
-        .call(swapSides)
-        .to(page.current, { opacity: 1, duration: calm ? 0 : 0.3 }, '+=.05');
+    setTurns((t) => t + 1);
+    if (calm) {
+      swapSides();
+      busy.current = false;
       return;
     }
-    // The browser holds a picture of the old side while the new one is built, so nothing stutters.
-    // Then the whole screen, menu included, opens like a slanted curtain from the photo's vertical axis.
-    // The old side parts first and the new one follows, so a pink edge shows between them.
+
+    // Two solid panels close on the photo's vertical axis, the page changes behind them, and they open again.
+    // Only transforms move, so the graphics card does the work and a slow page change is never seen.
     const box = from.getBoundingClientRect();
     const x = box.left + box.width / 2;
-    const slant = window.innerWidth * 0.08;
-    const reach = Math.max(x, window.innerWidth - x) + slant;
-    const gap = (w) => `${x - w + slant}px 0px, ${x + w + slant}px 0px, ${x + w - slant}px 100%, ${x - w - slant}px 100%`;
-    const hole = (w) => `polygon(evenodd, -9px -9px, calc(100% + 9px) -9px, calc(100% + 9px) calc(100% + 9px), -9px calc(100% + 9px), -9px -9px, ${gap(w)}, ${x - w + slant}px 0px)`;
-    const moves = [];
-    const open = (layer, shut, wide, delay) => moves.push(document.documentElement.animate(
-      { clipPath: [shut, wide] },
-      { duration: 900, delay, fill: 'both', easing: 'cubic-bezier(.7, 0, .25, 1)', pseudoElement: `::view-transition-${layer}(root)` },
-    ));
-    const float = (el, on) => { el.style.viewTransitionName = on ? 'photo' : ''; };
-    const hubPhoto = page.current.querySelector('.hub .flip');
-    if (!id) float(from, true);
-    const change = document.startViewTransition(() => {
-      float(from, false);
-      swapSides();
-      if (!id) float(hubPhoto, true);
-    });
-    change.ready.then(() => {
-      open('old', hole(0), hole(reach), 0);
-      open('new', `polygon(${gap(0)})`, `polygon(${gap(reach)})`, 30);
-    }).catch(() => {}); // skipped, for example in a hidden tab: the new side is already there
-    change.finished.finally(() => { moves.forEach((m) => m.cancel()); float(hubPhoto, false); done(); });
+    const reach = Math.max(x, window.innerWidth - x) + window.innerHeight * 0.1 + 30;
+    const el = curtain.current;
+    el.style.setProperty('--x', `${x}px`);
+    el.style.setProperty('--ground', GROUND[next]);
+    el.classList.add('on');
+    const slide = (opening, duration, easing) => Promise.all([...el.children].map((panel, i) => {
+      const shut = 'translateX(0px) skewX(-10deg)';
+      const away = `translateX(${i ? reach : -reach}px) skewX(-10deg)`;
+      return panel.animate({ transform: opening ? [shut, away] : [away, shut] }, { duration, easing, fill: 'forwards' }).finished;
+    }));
+    const frame = () => new Promise((r) => { requestAnimationFrame(r); });
+    await slide(false, 420, 'cubic-bezier(.5, 0, .3, 1)');
+    swapSides();
+    await frame();
+    await frame(); // the new side is painted before anyone sees it
+    await slide(true, 620, 'cubic-bezier(.6, 0, .2, 1)');
+    el.classList.remove('on');
+    [...el.children].forEach((panel) => panel.getAnimations().forEach((m) => m.cancel()));
+    busy.current = false;
   }, [side, reveal]);
 
   // Menu links reach every section, whichever side it lives on.
@@ -110,6 +105,7 @@ export default function App() {
     <div className={`side-${side}`}>
       <a className="skip" href="#content">Skip to content</a>
       <Glow />
+      <div className="curtain" ref={curtain} aria-hidden="true"><i /><i /></div>
       <header className="nav">
         <div className="wrap">
           <a className="nav-name" href="#top">{me.name}</a>
@@ -123,7 +119,7 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main ref={page}>
+      <main>
         <Hub side={side} turns={turns} onFlip={flip} />
         <div id="content">
           {side === 'a' ? <><Home /><About /><Stack /></> : <><Projects /><Coding /><Contact /></>}
