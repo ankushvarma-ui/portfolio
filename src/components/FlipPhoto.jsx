@@ -27,7 +27,7 @@ export default function FlipPhoto({ turns, side, onFlip, label, small = false })
   useEffect(() => {
     count.current = turns;
     peek.current?.kill();
-    const spin = gsap.to(card.current, { rotationY: turns * 180, duration: calm ? 0 : 1.25, ease: 'back.inOut(1.3)' });
+    const spin = gsap.to(card.current, { rotationY: turns * 180, duration: calm ? 0 : 1.1, ease: 'power2.inOut' });
     const hop = calm ? null : gsap.fromTo(root.current, { scale: 1 }, { scale: 1.07, duration: 0.6, yoyo: true, repeat: 1, ease: 'power2.inOut' });
     return () => { spin.kill(); hop?.kill(); gsap.set(root.current, { scale: 1 }); };
   }, [turns]);
@@ -79,7 +79,7 @@ export default function FlipPhoto({ turns, side, onFlip, label, small = false })
 
   return (
     <div className={`flip ${small ? 'small' : ''}`} ref={root}>
-      <button type="button" className="turn" aria-label={label} onClick={onFlip} onPointerMove={tilt} onPointerLeave={rest}>
+      <button type="button" className="turn" aria-label={label} onClick={() => onFlip(root.current)} onPointerMove={tilt} onPointerLeave={rest}>
         <span className="lean" ref={lean}>
           <span className="card" ref={card}>
             {SLICES.map((z) => <i key={z} className="slice" style={{ transform: `translateZ(${z}px)` }} />)}

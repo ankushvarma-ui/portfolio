@@ -22,7 +22,7 @@ export const principles = {
   api: { title: 'Horizontal scaling', part: 'Servers', text: 'When one server is full, add another. This works because sessions live in Redis, so any server can answer any user.', used: 'the session design in WalletX' },
   redis: { title: 'Caching', part: 'Redis', text: 'Repeated reads come from memory. Balances are never cached, because a fast wrong answer is worse than a slow right one.', used: 'WalletX' },
   db: { title: 'ACID transactions', part: 'Database', text: 'Debit, credit, payment and ledger are saved together or not at all. Money never disappears halfway.', used: 'WalletX' },
-  queue: { title: 'Background jobs', part: 'Queue', text: 'Slow work waits in a queue, so the user gets an answer now and the PDF statement a moment later.', used: 'WalletX' },
+  queue: { title: 'Background jobs', part: 'Queue', text: 'Slow work waits in a queue, so the user gets an answer now and the rest happens a moment later.', used: 'this simulation' },
 };
 
 // About me: the question I ask, and what I did about it.

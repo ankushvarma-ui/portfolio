@@ -17,7 +17,7 @@ export default function Projects() {
                 <div className="bar before"><i /><p><b>7</b> transfers a second, with 56% failing at 50 concurrent requests</p></div>
                 <div className="bar after"><i /><p><b>420</b> transfers a second, with no errors at 100 concurrent requests</p></div>
               </div>
-              <p className="uses">Node.js, Express, Redis, BullMQ, React</p>
+              <p className="uses">Node.js, Express, PostgreSQL, Redis, React</p>
               <a className="btn ghost" href={repo('walletX')}>View WalletX code</a>
             </div>
             <Transfer />

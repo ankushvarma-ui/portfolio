@@ -21,7 +21,6 @@ export default function Hub({ side, turns, onFlip }) {
   const s = SIDES[side];
   return (
     <section className={`hub ${side}`} id="top">
-      <i className="wipe" aria-hidden="true" />
       <div className="wrap">
         <h1 className="words-behind" aria-label={s.words.join(' ')}>
           <span className="w1" aria-hidden="true">{s.words[0]}</span>

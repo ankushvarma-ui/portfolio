@@ -15,7 +15,6 @@ import { calm } from './hooks.js';
 import { me } from './data/site.js';
 
 const HOME_OF = { engine: 'a', about: 'a', stack: 'a', projects: 'b', coding: 'b', contact: 'b' };
-const GROUND = { a: '#5b2eff', b: '#ff7b3a' };
 const other = (s) => (s === 'a' ? 'b' : 'a');
 const firstSide = () => HOME_OF[window.location.hash.slice(1)] || 'a';
 
@@ -45,52 +44,62 @@ export default function App() {
     else window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  // from: the block whose photo was pressed ("hub" or "end"), or nothing when a menu link did it
+  // from: the photo or menu link that was pressed. id: the section to land on, or nothing for a photo.
   const flip = useCallback((from, id) => {
     if (busy.current) return;
     busy.current = true;
     const next = other(side);
     const done = () => { busy.current = false; };
-    const swapSides = () => flushSync(() => setSide(next));
-    setTurns((t) => t + 1);
+    const swapSides = () => {
+      flushSync(() => { setSide(next); setTurns((t) => t + 1); });
+      if (id || from.closest('.end')) jump(id);
+      reveal();
+    };
 
-    if (calm || !from) {
+    if (calm || !document.startViewTransition) {
       gsap.timeline({ onComplete: done })
         .to(page.current, { opacity: 0, duration: calm ? 0 : 0.2 })
-        .call(() => { swapSides(); jump(id); reveal(); })
+        .call(swapSides)
         .to(page.current, { opacity: 1, duration: calm ? 0 : 0.3 }, '+=.05');
       return;
     }
-    const block = document.querySelector(`.${from}`);
-    const wipe = block.querySelector('.wipe');
-    const photo = block.querySelector('.flip').getBoundingClientRect();
-    const box = block.getBoundingClientRect();
-    const at = `${photo.left + photo.width / 2 - box.left}px ${photo.top + photo.height / 2 - box.top}px`;
-    const tl = gsap.timeline({ onComplete: done });
-    if (from === 'hub') {
-      const wide = window.innerWidth > 720;
-      tl.to('.w1', wide ? { xPercent: 85, opacity: 0, duration: 0.4, ease: 'power2.in' } : { yPercent: 90, opacity: 0, duration: 0.4 }, 0)
-        .to('.w2', wide ? { xPercent: -85, opacity: 0, duration: 0.4, ease: 'power2.in' } : { yPercent: -90, opacity: 0, duration: 0.4 }, 0)
-        .to('.swap', { opacity: 0, duration: 0.25 }, 0);
-    }
-    // The new colour spreads out from the photo.
-    tl.set(wipe, { backgroundColor: GROUND[next] }, 0)
-      .fromTo(wipe, { clipPath: `circle(0px at ${at})` }, { clipPath: `circle(${Math.hypot(box.width, box.height)}px at ${at})`, duration: 1, ease: 'power2.in' }, 0.25)
-      .call(() => {
-        swapSides();
-        gsap.set(wipe, { clipPath: 'circle(0px at 50% 50%)' });
-        if (from === 'end') jump();
-        reveal();
-      }, null, 1.27);
+    // The browser holds a picture of the old side while the new one is built, so nothing stutters.
+    // Then the whole screen, menu included, opens like a slanted curtain from the photo's vertical axis.
+    // The old side parts first and the new one follows, so a pink edge shows between them.
+    const box = from.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const slant = window.innerWidth * 0.08;
+    const reach = Math.max(x, window.innerWidth - x) + slant;
+    const gap = (w) => `${x - w + slant}px 0px, ${x + w + slant}px 0px, ${x + w - slant}px 100%, ${x - w - slant}px 100%`;
+    const hole = (w) => `polygon(evenodd, -9px -9px, calc(100% + 9px) -9px, calc(100% + 9px) calc(100% + 9px), -9px calc(100% + 9px), -9px -9px, ${gap(w)}, ${x - w + slant}px 0px)`;
+    const moves = [];
+    const open = (layer, shut, wide, delay) => moves.push(document.documentElement.animate(
+      { clipPath: [shut, wide] },
+      { duration: 900, delay, fill: 'both', easing: 'cubic-bezier(.7, 0, .25, 1)', pseudoElement: `::view-transition-${layer}(root)` },
+    ));
+    const float = (el, on) => { el.style.viewTransitionName = on ? 'photo' : ''; };
+    const hubPhoto = page.current.querySelector('.hub .flip');
+    if (!id) float(from, true);
+    const change = document.startViewTransition(() => {
+      float(from, false);
+      swapSides();
+      if (!id) float(hubPhoto, true);
+    });
+    change.ready.then(() => {
+      open('old', hole(0), hole(reach), 0);
+      open('new', `polygon(${gap(0)})`, `polygon(${gap(reach)})`, 30);
+    }).catch(() => {}); // skipped, for example in a hidden tab: the new side is already there
+    change.finished.finally(() => { moves.forEach((m) => m.cancel()); float(hubPhoto, false); done(); });
   }, [side, reveal]);
 
   // Menu links reach every section, whichever side it lives on.
   useEffect(() => {
     const click = (e) => {
-      const id = e.target.closest?.('a[href^="#"]')?.hash.slice(1);
+      const link = e.target.closest?.('a[href^="#"]');
+      const id = link?.hash.slice(1);
       if (!id || !HOME_OF[id] || HOME_OF[id] === side) return;
       e.preventDefault();
-      flip(null, id);
+      flip(link, id);
     };
     document.addEventListener('click', click);
     return () => document.removeEventListener('click', click);
@@ -115,15 +124,14 @@ export default function App() {
         </div>
       </header>
       <main ref={page}>
-        <Hub side={side} turns={turns} onFlip={() => flip('hub')} />
+        <Hub side={side} turns={turns} onFlip={flip} />
         <div id="content">
           {side === 'a' ? <><Home /><About /><Stack /></> : <><Projects /><Coding /><Contact /></>}
         </div>
         <section className={`end ${side}`}>
-          <i className="wipe" aria-hidden="true" />
           <div className="wrap">
             <p className="end-words" aria-hidden="true">{side === 'a' ? 'There is another side' : 'Back to the start'}</p>
-            <FlipPhoto small side={side} turns={turns} onFlip={() => flip('end')} label={SIDES[side].label} />
+            <FlipPhoto small side={side} turns={turns} onFlip={flip} label={SIDES[side].label} />
           </div>
         </section>
       </main>
