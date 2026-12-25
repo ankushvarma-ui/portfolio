@@ -2,18 +2,24 @@ name: Update coding stats
 
 on:
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '17 1 * * *' # every day, about 6:47 AM India time
   workflow_dispatch: # adds a "Run workflow" button on GitHub
 
 permissions:
   contents: write
 
+# Only one run at a time, so two runs never try to save together
+concurrency:
+  group: update-stats
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: main # always start from the latest code
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node scripts/update-stats.mjs
