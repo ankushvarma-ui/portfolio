@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "handles": {
     "github": "ankushvarma-ui",
     "leetcode": "ankush_varma111",
@@ -7,7 +7,7 @@
   },
   "leetcode": {
     "rating": 1637,
-    "solved": 343,
+    "solved": 348,
     "solvedLabel": "problems solved",
     "badge": "100 days",
     "badgeLabel": "active-days badge, 2026"
@@ -18,8 +18,8 @@
     "solved": 136
   },
   "github": {
-    "first": "2025-12-21",
-    "last": "2026-12-26",
+    "first": "2025-12-28",
+    "last": "2026-12-27",
     "days": {
       "2026-01-11": 1,
       "2026-03-07": 4,
