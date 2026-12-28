@@ -39,7 +39,6 @@ The site works in any current browser. Once it is online it can also be installe
 
 The app name and icons are in `public/site.webmanifest`.
 
-## The two sides
+## Sections
 
-Turning the photo swaps the page between two sides: home, about and stack, then projects, coding and contact.
-The words and links for each side are at the top of `src/components/Hub.jsx`. Links such as `yoursite.com/#projects` open the right side directly.
+Every section is on one page, in the order set in `src/App.jsx`. Links such as `yoursite.com/#projects` open that section directly.

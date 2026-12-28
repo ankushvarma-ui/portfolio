@@ -1,11 +1,13 @@
 import gsap from 'gsap';
 
+let title; // the title's running animation
+
 /** Each letter of the title travels out from behind the photo: sideways, or upwards on a phone. */
 export function riseLetters(delay = 0) {
+  title?.kill();
   const letters = [...document.querySelectorAll('h1 .letter')];
   const photo = document.querySelector('.hub .pose').getBoundingClientRect();
-  const wide = window.innerWidth > 720;
-  gsap.killTweensOf(letters);
+  const wide = window.innerWidth > 960;
   gsap.set(letters, { clearProps: 'all' });
   // Only inline-blocks can move, but they lose the kerning between letters, so each one is nudged back to its place.
   const home = letters.map((l) => l.getBoundingClientRect());
@@ -15,20 +17,15 @@ export function riseLetters(delay = 0) {
 
   const middle = photo.left + photo.width / 2;
   const first = letters.filter((l) => l.closest('span.word')).length;
-  gsap.fromTo(letters, {
-    x: (i) => (wide ? middle - home[i].left - home[i].width / 2 : 0),
-    y: wide ? 24 : photo.width * 0.4,
-    opacity: 0,
-  }, {
-    x: 0,
-    y: 0,
-    duration: 1.25,
-    ease: 'expo.out',
+  title = gsap.timeline({ delay, onComplete: () => gsap.set(letters, { clearProps: 'all' }) });
+  letters.forEach((l, i) => {
     // The outermost letter has the longest way to go, so it leaves first on both sides.
-    delay: (i) => delay + (i < first ? i : letters.length - 1 - i) * 0.06,
-    onComplete() { gsap.set(this.targets(), { clearProps: 'all' }); },
+    const at = (i < first ? i : letters.length - 1 - i) * 0.06;
+    title.fromTo(l,
+      { x: wide ? middle - home[i].left - home[i].width / 2 : 0, y: wide ? 24 : photo.width * 0.4 },
+      { x: 0, y: 0, duration: 1.25, ease: 'expo.out' }, at);
+    title.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.2 }, at);
   });
-  gsap.to(letters, { opacity: 1, duration: 0.2, delay: (i) => delay + (i < first ? i : letters.length - 1 - i) * 0.06 });
 }
 
 const RISE = [

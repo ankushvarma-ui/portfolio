@@ -25,17 +25,11 @@ export const principles = {
   queue: { title: 'Background jobs', part: 'Queue', text: 'Slow work waits in a queue, so the user gets an answer now and the rest happens a moment later.', used: 'this simulation' },
 };
 
-// The terminal on the first screen of each side: a command and what it prints.
-export const terminal = {
-  a: [
-    ['cat stack.txt', 'Node.js, Express, PostgreSQL, MongoDB, Redis'],
-    ['cat walletx/load-test.txt', '6,446 transfers, 300 wallets, 0 duplicate charges'],
-  ],
-  b: [
-    ['cat walletx/throughput.txt', '7 to 420 transfers a second, after one fix'],
-    ['cat ratings.txt', `LeetCode ${stats.leetcode.rating}, CodeChef ${stats.codechef.rating}`],
-  ],
-};
+// The terminal on the first screen: a command and what it prints.
+export const terminal = [
+  ['cat stack.txt', 'Node.js, Express, PostgreSQL, MongoDB, Redis'],
+  ['cat walletx/load-test.txt', '6,446 transfers, 300 wallets, 0 duplicate charges'],
+];
 
 // About me: the question I ask, and what I did about it.
 export const questions = [
