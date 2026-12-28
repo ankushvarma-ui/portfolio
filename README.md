@@ -28,7 +28,7 @@ If a site cannot be read, its last good numbers stay.
 
 ## Fonts
 
-Playfair Display (titles, numbers) and DM Sans (text), bundled through npm. Both are under the SIL Open Font License.
+IBM Plex Sans (headings, text), IBM Plex Serif italic (statements) and IBM Plex Mono (numbers, terminal), bundled through npm under the SIL Open Font License. Where Lucida Console is installed, it is used for the terminal text.
 
 ## Windows and Android
 

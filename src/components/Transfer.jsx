@@ -55,7 +55,8 @@ export default function Transfer() {
   }[phase];
 
   return (
-    <div className="transfer">
+    <div className="transfer term">
+      <p className="term-bar">walletx: transfer</p>
       <div className="wallets">
         <div><span>Your wallet</span><b ref={from}>{rupees(START.from)}</b></div>
         <div><span>Friend’s wallet</span><b ref={to}>{rupees(START.to)}</b></div>

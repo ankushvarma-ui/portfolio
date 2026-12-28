@@ -1,35 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { animate, createDrawable, stagger } from 'animejs';
 import { calm, useOnScreen } from '../hooks.js';
-import Solid from './Solid.jsx';
 import { layers } from '../data/stack.js';
 
-function Logo({ tool, order }) {
-  const mark = useRef(null);
-  const loop = useRef(null);
-  useEffect(() => {
-    if (calm) return undefined;
-    // Each logo repeats its own motion, offset so only a few move at a time.
-    const { back, move } = tool;
-    loop.current = animate(mark.current, {
-      ...move, delay: 1600 + (order % 7) * 900, loop: true, alternate: Boolean(back), loopDelay: 5200, autoplay: false,
-    });
-    return () => loop.current.revert();
-  }, [tool, order]);
-  const li = useOnScreen((seen) => { if (loop.current) seen ? loop.current.play() : loop.current.pause(); });
-  const poke = () => { if (!calm) animate(mark.current, { ...tool.move, composition: 'blend' }); };
-
-  return (
-    <li ref={li} onPointerEnter={poke}>
-      <span className="mark" ref={mark} style={{ color: tool.color }}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={tool.icon.path} /></svg>
-      </span>
-      {tool.label}
-    </li>
-  );
-}
-
-function Layer({ layer, start }) {
+function Layer({ layer }) {
   const drawn = useRef(false);
   const row = useOnScreen((seen) => {
     if (!seen || drawn.current || calm) return;
@@ -41,18 +15,25 @@ function Layer({ layer, start }) {
   }, 0.3);
   return (
     <div className="layer" ref={row}>
-      <div className="layer-head"><Solid kind={layer.solid[0]} color={layer.solid[1]} /><div><h3>{layer.name}</h3><p>{layer.text}</p></div></div>
-      <ul>{layer.tools.map((t, i) => <Logo key={t.label} tool={t} order={start + i} />)}</ul>
+      <div><h3>{layer.name}</h3><p>{layer.text}</p></div>
+      <ul>
+        {layer.tools.map((t) => (
+          <li key={t.label} style={{ '--brand': t.color }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.icon.path} /></svg>
+            {t.label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 export default function Stack() {
   return (
-    <section className="stack silver" id="stack">
+    <section className="stack" id="stack">
       <div className="wrap">
-        <h2>Tech stack</h2>
-        {layers.map((l, i) => <Layer key={l.name} layer={l} start={i * 4} />)}
+        <h2>Tech <em>stack</em></h2>
+        {layers.map((l) => <Layer key={l.name} layer={l} />)}
       </div>
     </section>
   );

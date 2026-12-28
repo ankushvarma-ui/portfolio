@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { calm, useOnScreen } from '../hooks.js';
 import { principles } from '../data/site.js';
-import Solid from './Solid.jsx';
 
 const CAP = 200; // requests per second one server can take
 const LIMIT = 1000; // what the rate limiter lets through
@@ -118,7 +117,7 @@ export default function Engine() {
     function boot(id) {
       node[id].state = 'boot';
       arrange(0.6);
-      pop(id, { s: 1, o: 1, duration: 0.6, ease: 'back.out(1.8)' });
+      pop(id, { s: 1, o: 1, duration: 0.6, ease: 'power3.out' });
       wait(T(0.6), () => {
         if (node[id].state !== 'boot') return;
         node[id].state = 'up';
@@ -155,7 +154,7 @@ export default function Engine() {
       const others = ups.length - 1;
       node[id].state = 'dead';
       el[id].classList.add('dead');
-      if (!calm) gsap.fromTo(node[id], { s: 1.3 }, { s: 1, duration: 0.7, ease: 'elastic.out(1.2,.3)' });
+      if (!calm) gsap.fromTo(node[id], { s: 1.12 }, { s: 1, duration: 0.5, ease: 'power2.out' });
       setNote(others
         ? 'One server crashed. Its requests went back to the router and on to a healthy server.'
         : 'The only server crashed. Requests wait at the router until a new one starts.');
@@ -239,7 +238,7 @@ export default function Engine() {
       const line = (a, b, o, on) => {
         if (o < 0.02) return;
         ctx.lineWidth = on ? 2.5 : 1.5;
-        ctx.strokeStyle = `rgba(211,214,223,${on ? Math.min(0.95, o * 2.6) : o})`;
+        ctx.strokeStyle = `rgba(169,185,189,${on ? Math.min(0.95, o * 2.6) : o})`;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       };
       line(node.client, node.limiter, 0.36, hot === 'client' || hot === 'limiter');
@@ -252,7 +251,7 @@ export default function Engine() {
       }
       for (const p of packets) {
         const back = ['reply', 'home', 'home2', 'out'].includes(p.stage);
-        ctx.fillStyle = p.refused || p.retry ? '#ff8c4a' : back ? '#ffb3d6' : '#fff';
+        ctx.fillStyle = p.refused || p.retry ? '#f5b53d' : back ? '#5cc99a' : '#fff';
         ctx.beginPath();
         ctx.arc(p.x, p.y + p.j * 0.5, p.refused || p.retry ? 4.4 : back ? 2.5 : 3.4, 0, 6.283);
         ctx.fill();
@@ -353,15 +352,8 @@ export default function Engine() {
   return (
     <div className="engine">
       <div className="stage" ref={box}>
-        <Solid kind="knot" color="#ff5fa8" className="s-knot" />
-        <Solid kind="star" color="#ff7b3a" className="s-star" speed={1.4} />
         <canvas ref={canvas} aria-hidden="true" />
         <svg ref={svg} className={tall ? 'tall' : ''} aria-label="A backend. Select a part to read its principle." role="group">
-          <defs>
-            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffffff" /><stop offset=".45" stopColor="#d9ccff" /><stop offset="1" stopColor="#9b80ff" /></linearGradient>
-            <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffc39e" /><stop offset=".5" stopColor="#ff7b3a" /><stop offset="1" stopColor="#d94a0c" /></linearGradient>
-            <linearGradient id="charge" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff9fcb" /><stop offset="1" stopColor="#ff3d94" /></linearGradient>
-          </defs>
           {APIS.map((id, i) => (
             <g key={id} data-node={id} className={`server ${pick === 'api' ? 'on' : ''}`} onClick={() => choose('api')}>
               <rect className="case" x="-23" y="-29" width="46" height="58" rx="6" />

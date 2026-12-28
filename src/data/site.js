@@ -17,12 +17,24 @@ export const repo = (name) => `${me.github}/${name}`;
 // One principle per node of the engine, in the order a request meets them.
 export const principles = {
   client: { title: 'Idempotency', part: 'Browser', text: 'Networks fail and people tap twice. Each payment carries its own key, so a repeated request returns the first result and nobody is charged again.', used: 'WalletX' },
-  limiter: { title: 'Rate limiting', part: 'Gate', text: 'Past 1,000 requests a second, the gate answers 429 and keeps the servers behind it healthy. Push the traffic to the end to see it refuse.', used: 'WalletX, ChatNest and my API rate limiter' },
+  limiter: { title: 'Rate limiting', part: 'Gate', text: 'Past 1,000 requests a second, the gate answers 429 and keeps the servers behind it healthy. Push the traffic to the end to see it refuse.', used: 'ChatNest and my API rate limiter' },
   lb: { title: 'Load balancing', part: 'Router', text: 'Requests are shared out evenly, and only among servers that are alive. When one dies, its work moves to the others.', used: 'this simulation' },
-  api: { title: 'Horizontal scaling', part: 'Servers', text: 'When one server is full, add another. This works because sessions live in Redis, so any server can answer any user.', used: 'the session design in WalletX' },
+  api: { title: 'Horizontal scaling', part: 'Servers', text: 'When one server is full, add another. It works when no server keeps a session to itself, so any server can answer any user.', used: 'this simulation' },
   redis: { title: 'Caching', part: 'Redis', text: 'Repeated reads come from memory. Balances are never cached, because a fast wrong answer is worse than a slow right one.', used: 'WalletX' },
   db: { title: 'ACID transactions', part: 'Database', text: 'Debit, credit, payment and ledger are saved together or not at all. Money never disappears halfway.', used: 'WalletX' },
   queue: { title: 'Background jobs', part: 'Queue', text: 'Slow work waits in a queue, so the user gets an answer now and the rest happens a moment later.', used: 'this simulation' },
+};
+
+// The terminal on the first screen of each side: a command and what it prints.
+export const terminal = {
+  a: [
+    ['cat stack.txt', 'Node.js, Express, PostgreSQL, MongoDB, Redis'],
+    ['cat walletx/load-test.txt', '6,446 transfers, 300 wallets, 0 duplicate charges'],
+  ],
+  b: [
+    ['cat walletx/throughput.txt', '7 to 420 transfers a second, after one fix'],
+    ['cat ratings.txt', `LeetCode ${stats.leetcode.rating}, CodeChef ${stats.codechef.rating}`],
+  ],
 };
 
 // About me: the question I ask, and what I did about it.
@@ -46,7 +58,7 @@ export const detailed = [
   {
     name: 'ChatNest',
     repo: 'chatNest',
-    text: 'Real-time chat rooms where the server takes nothing on trust. The token is checked again on every socket event, room passwords are hashed, and messages are filtered before they are stored.',
+    text: 'Real-time chat that takes nothing on trust. The token is checked again on every socket event, room passwords are hashed, and messages are filtered before they are stored.',
     stack: 'React, Node.js, Express, Socket.IO, MongoDB, JWT',
     facts: [
       ['10', 'people in a room at most'],

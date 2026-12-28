@@ -5,7 +5,7 @@ import { calm, useOnScreen } from '../hooks.js';
 import { me, platforms } from '../data/site.js';
 import stats from '../data/stats.json';
 
-const ICONS = { leetcode: [siLeetcode, 'currentColor'], codechef: [siCodechef, 'currentColor'] };
+const ICONS = { leetcode: [siLeetcode, '#ffa116'], codechef: [siCodechef, '#5b4638'] };
 const DAY = 86400000;
 const say = (iso, opts) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', ...opts });
 const level = (n) => (n === 0 ? 0 : n < 3 ? 1 : n < 5 ? 2 : n < 8 ? 3 : 4);
@@ -60,8 +60,8 @@ export default function Coding() {
   const cal = useOnScreen((seen) => {
     if (!seen || played.current || calm) return;
     played.current = true;
-    // Busy days pop in from the oldest to the newest.
-    animate(cal.current.querySelectorAll('i:not(.l0)'), { scale: [0, 1], duration: 700, delay: stagger(60), ease: 'outBack(2)' });
+    // Busy days fade in from the oldest to the newest.
+    animate(cal.current.querySelectorAll('i:not(.l0)'), { opacity: [0, 1], duration: 500, delay: stagger(40), ease: 'out(2)' });
   }, 0.3);
 
   const point = (e) => {
@@ -72,7 +72,7 @@ export default function Coding() {
   return (
     <section className="coding" id="coding">
       <div className="wrap">
-        <h2>Coding and GitHub</h2>
+        <h2>Coding and <em>GitHub</em></h2>
         {platforms.map((p) => {
           const [icon, color] = ICONS[p.icon];
           return (
@@ -84,7 +84,7 @@ export default function Coding() {
                   <p>{p.url ? <a href={p.url}>{p.handle}</a> : p.handle}</p>
                 </div>
               </div>
-              <dl>{p.stats.map(([n, t]) => <div key={t}><dt>{t}</dt><dd>{n}</dd></div>)}</dl>
+              <dl className="facts">{p.stats.map(([n, t]) => <div key={t}><dt>{t}</dt><dd>{n}</dd></div>)}</dl>
             </div>
           );
         })}

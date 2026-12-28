@@ -6,8 +6,8 @@ export default function Home() {
     <section className="hero" id="engine">
       <div className="wrap">
         <div className="hero-copy">
-          <h2>How I think</h2>
-          <p className="lead">Every part of this backend is a rule I work by. Raise the traffic, or crash a server, and watch it cope.</p>
+          <h2>How I <em>think</em></h2>
+          <p className="lead">This backend runs on seven rules. Push the traffic up or crash a server, and watch them hold.</p>
         </div>
         <Engine />
         <dl className="results">

@@ -10,8 +10,9 @@
     "stats": "node scripts/update-stats.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-serif": "^6.0.1",
     "animejs": "^5.1.0",
     "gsap": "^3.15.1",
     "react": "^19.3.1",

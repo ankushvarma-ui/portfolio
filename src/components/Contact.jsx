@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Solid from './Solid.jsx';
 import { me } from '../data/site.js';
 
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT;
@@ -78,17 +77,16 @@ export default function Contact() {
   }[state];
 
   return (
-    <section className="contact silver" id="contact">
+    <section className="contact" id="contact">
       <div className="wrap">
         <div>
-          <h2>Contact</h2>
-          <p className="t2">Review a project, or offer me a hard problem. Tell me what you would have built differently.</p>
+          <h2>Contact <em>me</em></h2>
+          <p className="t2">Have a hard problem? Bring it to me. Or pick a project and tell me what you would have built differently.</p>
           <p className="mail"><a href={`mailto:${me.email}`}>{me.email}</a></p>
           <div className="actions">
             <a className="btn ghost" href={me.linkedin}>LinkedIn</a>
             <a className="btn ghost" href={me.github}>GitHub</a>
           </div>
-          <Solid kind="knot" color="#ff5fa8" className="s-big" />
         </div>
         <form onSubmit={submit} noValidate>
           <div><label htmlFor="name">Name</label><input {...field('name')} autoComplete="name" />{error('name')}</div>
@@ -97,7 +95,7 @@ export default function Contact() {
             <label htmlFor="project">What is it about? (optional)</label>
             <select {...field('project')}><option value="">Choose a topic</option>{topics.map((t) => <option key={t}>{t}</option>)}</select>
           </div>
-          <div className="full"><label htmlFor="message">Message</label><textarea {...field('message')} rows="6" />{error('message')}</div>
+          <div className="full"><label htmlFor="message">Message</label><textarea {...field('message')} rows="4" />{error('message')}</div>
           <input className="trap" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" />
           <div className="full send">
             <button className="btn" disabled={state === 'sending'}>Send message</button>
