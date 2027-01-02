@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "handles": {
     "github": "ankushvarma-ui",
     "leetcode": "ankush_varma111",
@@ -7,19 +7,19 @@
   },
   "leetcode": {
     "rating": 1637,
-    "solved": 355,
+    "solved": 357,
     "solvedLabel": "problems solved",
     "badge": "100 days",
     "badgeLabel": "active-days badge, 2026"
   },
   "codechef": {
-    "rating": 1411,
+    "rating": 1430,
     "stars": 2,
     "solved": 136
   },
   "github": {
     "first": "2025-12-28",
-    "last": "2027-01-01",
+    "last": "2027-01-02",
     "days": {
       "2026-01-11": 1,
       "2026-03-07": 4,
